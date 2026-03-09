@@ -1,0 +1,80 @@
+Original prompt: Build "Adaptive Corridor: AI-Directed Psychological Horror", a modular browser-based first-person anomaly corridor game in JavaScript/Three.js with dense procedural props, local behavior tracking, a short local training phase, adaptive AI horror systems, procedural entities, procedural audio, and documentation.
+
+- Created a fresh Vite + Three.js scaffold for a browser-first implementation.
+- Added modular files for constants, utility helpers, adaptive AI systems, procedural audio, prop generation, and the main game loop.
+- Built the first playable pass with observation, training, adaptive, and finale phases.
+- Added required testing hooks: `window.render_game_to_text` and `window.advanceTime(ms)`.
+- Corridor layout is seeded and prop-dense; no external assets are currently required.
+- Dependencies are installed and the game has been validated with a build pass plus browser-based checks.
+- TODO: tighten anomaly readability/balance and expand adaptive behaviors after the first successful gameplay pass.
+
+- Added local Playwright dependency and Chromium runtime for the required browser test loop.
+- Fixed camera heading and baseline lighting after screenshot review so the prop-dense corridor is actually readable.
+- Added a favicon to eliminate the browser console 404 noise.
+- Added pointer-lock mouse look with yaw/pitch, click-to-relock behavior, and fallback messaging when the browser blocks lock requests.
+- Fixed wall-mounted props so posters, mirrors, and boards sit in front of the wall plane instead of clipping into it.
+- Replaced the heuristic-only training pass with a real local TensorFlow.js neural net that learns anomaly-class preferences from observation-phase behavior records.
+- Reworked the loop decision so the player exits through the far door when the corridor is normal and turns around to return through the entrance when there is an anomaly.
+- Added difficulty-based corridor length plus lighter focused-mode layout cleanup so the easy hall is shorter and keeps the center lane clearer.
+- Adjusted prop placement to reduce awkward door-side overlaps, move furniture and stains off the middle walking lane, and improve focused-mode readability.
+- TODO: The skill client produces the expected screenshots/state files but appears to linger after capture; investigate the client-side hang separately if repeated automation is important.
+
+- Added pointer lock mouse-look support with yaw/pitch, click-to-relock behavior, and keyboard-look fallback.
+- Movement now derives from the camera world direction, so WASD stays aligned with mouse look.
+- Added proper end-cap walls behind the decision doors and brighter overhead signs for NO ANOMALY / ANOMALY routing.
+- Simplified the bench underside into support rails, mounted extinguishers on the wall, moved surveillance cameras out of door corners, and replaced the bulky side-door frame with thinner trim so props read more naturally.
+- Removed the hallway security camera props entirely after they still read like black blocks attached to some doors.
+- Flattened the side doors to remove chunky black edge artifacts and removed the ceiling pipe/wire bars after they looked like random wall protrusions.
+- Changed loop progression so the displayed loop only advances on correct decisions; wrong choices now retry the same loop number instead of resetting the counter to 1.
+- Added a `K` debug reveal that shows the correct door in the HUD and draws a green wireframe box around the current anomaly anchor; also tightened finale behavior so only one anomaly is active at a time.
+- Fixed seating-bay collisions so plants/trash cans no longer spawn on top of benches or chairs.
+- Added a first major horror-content pass: new anomaly classes (watcher painting, angel statue, turn-around apparition, whisper behind, doorway figure), stronger director weighting toward scary entity/sound events, tension-driven ambient audio, watcher-eye tracking, behind-player haunt cues, and distinct entity archetypes instead of a single generic shadow figure.
+- Loop 1 is now guaranteed anomaly-free, observation-phase anomalies are randomized per session instead of replaying a scripted order after refresh, and walk/sprint speed were doubled.
+- Added pacing protection so the game cannot serve more than two normal loops in a row before forcing an anomaly.
+- Added browser-side learned-profile persistence: after training, the fear profile/dataset/memories are saved locally along with the TensorFlow model, and the main menu now offers Continue Learned Profile vs New Game.
+- Reworked adaptive horror planning so loops can now carry a primary scare plus supporting pressure (for example entity + flickering lights or behind-you whispers), and added per-anomaly effectiveness tracking so weak scares escalate into faster/jumpscare/freeze variants on later encounters.
+- Fixed several horror-pass issues: extra doors are pushed out from the wall plane, doorway figures no longer vanish on approach and sit farther out of the wall, watcher paintings now slide/stalk instead of spinning, support light-flicker persists visually, the model records more panic signals (mouse shaking/look-backs/sprint bursts/stop-starts), repeat suppression is stronger, and jumpscares now have a visible screen-flash overlay.
+- Fixed the adaptive-loop planner crash (`tension` undefined), made the turn-around apparition spawn farther inside the hall and only reveal on actual look-backs, and deepened the light-flicker anomaly by crushing ambient light, tone-mapping exposure, and fog so the room actually falls into darkness.
+- Reworked loop pacing so the hall cannot stay in anomaly mode forever: adaptive play now tracks consecutive anomaly streaks, forces trust-reset / calm loops, and deliberately alternates between trust-building, readable rule-teaching, and betrayal loops instead of pure random pressure.
+- Expanded the trust-pattern system into explicit loop directives (baseline, calm, rule-teaching, betrayal, cooldown-after-pressure) and wired those directives into anomaly selection, decoys, and support-anomaly limits.
+- Improved adaptive variety by adding stronger novelty bias, recent-family repetition penalties, and a new procedural `ceiling-crawler` entity; entity generation now varies head shapes, extra limbs, hunched posture, sway, jumpscare style, and reveal timing more aggressively.
+- Made jumpscares much easier to actually encounter: the director tracks overdue jumpscares, entity loops can now force them sooner, the turn-around apparition lingers after first reveal instead of vanishing instantly, and aggressive reveals now use the new `shriek` audio event plus the fullscreen overlay.
+- Upgraded player-behavior tracking with direction changes, retreat bursts near anomalies, and jitter while staring at anomalies; the neural net input size was expanded again and persisted model storage was version-bumped accordingly.
+- Reworked whisper/breath audio into layered, filtered grains so behind-you sound pressure feels less like generic noise and more like an actual presence.
+- Fixed the hall-stretch anomaly so it now visually warps the corridor depth instead of only changing path math: the corridor shell, props ahead of the player, lights, far endcap, and exit signage are all depth-shifted together and reset cleanly afterward.
+- Fixed a finale consistency bug where the anti-streak pacing rule could incorrectly mark the finale as `no anomaly` while finale-specific visuals still made the corridor look anomalous; finale loops now stay anomalous and light flicker only happens when a real light anomaly is active.
+- Adjusted the finale blend so the strongest fear tag does not blindly force the same overlay every loop; distortion/hall-stretch now rotates in as part of the finale pattern instead of sitting on top of every finale anomaly.
+- Added two pacing protections against “infinite anomaly hell”: adaptive play now forces a recovery breather after repeated failed attempts on the same loop, and the finale now resolves into an ending screen after a correct final-corridor decision instead of continuing forever.
+- Added a new-game chooser when a saved trained profile exists: clicking `New Game` now asks whether to start with the learned model or wipe everything for a fresh run, and winning the game now releases pointer lock so the ending-screen buttons are clickable.
+- Reworked the clock prop so its hands are pivoted and resettable; `clock-shift` now shows a clearly wrong time with altered hand angles and a more corrupted face instead of only a tiny tilt/position nudge.
+- Expanded the campaign length from 18 total loops to 50 so the adaptive phase has more room to learn and escalate before the finale.
+- Added several new anomaly types: `door-open`, `door-pulse`, `mirror-smile`, `mirror-void`, `mirror-look-away`, and `mirror-entity`, plus director support so door and mirror scares can pair with whispers or light pressure.
+- Added more prop variety to the hallway with `coatRack`, `vendingMachine`, and `shoeRack` so the corridor has more landmarks and more future anomaly targets.
+- Mirror anomalies are still “fake reflection” based rather than true rendered reflections, but they now support variant textures, independent mirror figures, missing reflections, and behavior-driven audio cues.
+- Upgraded the baseline mirror behavior so normal mirrors now show a live faux player reflection instead of plain blue glass, and made bulletin boards read like actual notice boards with pinned cards/maps rather than placeholder rectangles.
+- Pushed the training boundary back to loop 20 so the model has a broader observation phase before adaptive play starts, and late observation loops can now introduce some mild entity pressure instead of saving all creatures for post-training.
+- Fixed `door-open` / `door-pulse` to swing from a believable hinge instead of rotating around the center like a floating slab.
+- Added a quick debug door test: pressing `O` during play now toggles the hallway side doors open/closed using the same hinge math as the door anomalies.
+- Added simple dark room recesses behind side doors and tied them to the door swing logic, so open-door anomalies/debug door tests now reveal a believable black opening instead of a rotated door slab with flat wall behind it.
+- Expanded the anomaly library again with more dynamic prop/world behaviors: `painting-tilt`, `bulletin-shift`, `prop-stalk`, `door-handle-turn`, `light-buzz`, and `window-figure`, plus earlier door/mirror/window additions.
+- Added a reusable dynamic event layer in the runtime so anomalies can animate and update over time instead of only swapping into a static state; current actions include prop-follow, prop-tilt, buzzing lights, door-handle movement, window figures, pulsing under-door light, and looping door knocks.
+- Bulletin boards now support altered notice layouts, doors expose their knob nodes for dynamic handle/rattle behaviors, and posters/paintings expose their art nodes so creepy variants can be applied more cleanly.
+- Wall objects can now stalk the player by sliding along the corridor when unobserved, floor props can creep closer and even trigger close-range scare flashes, and windows can display an independently moving silhouette instead of only acting as tinted panels.
+- The horror director now knows about the new dynamic anomalies and can pair them with support pressure like whispers, footsteps, or blackout-style light pressure to build stronger layered loops.
+- Saved browser profile/model keys were bumped again because the anomaly output space changed; older learned profiles will not be reused by this build, which avoids loading mismatched TensorFlow weights.
+- Fixed a base-state restore bug where anomalies using `rotation.z` (such as tilted paintings) could leak into later “no anomaly” loops because only yaw was being restored; props now restore their full saved rotation.
+- Moved window spawn locations farther away from door bays and reduced wall-mounted follow ranges so dynamic wall props stay in their own wall section instead of sliding over doors.
+- Observation-phase pacing now exposes the player to mild sound/entity pressure before training, instead of hiding most entity behavior until after the first model fit; this gives the neural net more useful early fear data.
+- Added a system/director voice line layer to the HUD so trust-building, reassurance, betrayal, and finale phases can “talk” to the player in a more deliberate way.
+- Reworked jumpscare presentation: stronger durations, camera shake, temporary FOV punch, harsher full/burst overlay variants, and more prop/window/mirror scares can now trigger real jumpscare bursts instead of only entity-only hits.
+- The `angel-statue` entity was made much more aggressive: taller silhouette, more disturbing proportions, glowing eyes, step-based unseen advancement, stronger freeze pressure, and a full close-range jumpscare instead of the previous weak slow creep.
+- Added an atmosphere overlay pass (vignette / scanline feel) so the hall presentation reads less flat and a bit more oppressive without changing the core layout.
+- Observation now includes explicit pre-training entity-learning loops (`shadow-entity`, `door-leaner` / watcher, `angel-statue`, `turnaround-apparition` / `ceiling-crawler`) so the neural model can collect actual early entity fear data instead of mostly seeing props.
+- Those entity-learning loops can now bring light/footstep/whisper support pressure with them, which makes the pre-training phase more useful and more threatening.
+- Added procedural shell materials for walls, floor, ceiling, trim, and decision doors so the corridor reads less like flat colored geometry and more like a real, worn interior.
+- Expanded the HUD/system line set with an explicit `entity-learning` state so the trust/pressure shift is easier to feel during observation.
+- Added a player flashlight that automatically comes on during blackout / `light-flicker` pressure so darkness anomalies stay tense without making the corridor unreadable.
+- Fixed the flashlight implementation so it actually renders: the camera is now in the scene graph, the flashlight has stronger cone/fill values, and it also comes on during broader darkness pressure like finale darkness instead of only the exact `light-flicker` anomaly.
+- Reworked door-side audio so door knocks, under-door light leaks, and handle turns can emit a low murmuring/voice-like layer behind the door instead of only generic noise.
+- Fixed the `door-leaner` jumpscare snap so it lands in a grounded, clamped side-of-player position rather than sometimes popping into impossible geometry near the ceiling.
+- Fixed door-voice behavior so door anomalies (`door-knock`, `under-door-light`, `door-handle-turn`) now create a door-anchored whisper/murmur haunt instead of using the generic behind-player whisper path.
